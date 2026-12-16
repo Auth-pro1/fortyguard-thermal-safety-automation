@@ -67,7 +67,7 @@ Architecture & Data Flow
 
                     └─────────────────────────┘
 
-```text
+```
 
 
 ## Key Features
