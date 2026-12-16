@@ -67,9 +67,10 @@ Architecture & Data Flow
 
                     └─────────────────────────┘
 
+```text
 
 
-**Key Features**
+## Key Features
 Async Lifecycle Management: Submits the analysis request and polls GET /v1/status/{activity_id} for completed results.
 Deterministic Normalization: A JavaScript node parses the 24-hour hourly array, finds the daily peak heat index and apparent temperature, and flags hazard severity before passing data to the LLM.
 Structured Output Schema: Enforces strict JSON schema validation via LangChain's Output Parser, preventing format drift and broken Markdown in the message layer.
