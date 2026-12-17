@@ -11,8 +11,13 @@ Field logistics riders in hot climates face severe occupational risks from extre
 This project automates daily thermal safety briefings for delivery fleets. Every morning, the workflow fetches 24-hour microclimate data from FortyGuard's Temperature API, extracts peak thermal hazard metrics with custom JavaScript, generates field safety protocols using an AI Agent with structured output, and dispatches a formatted advisory card directly to drivers on Telegram.
 
 ## Execution Screenshots
-n8n Pipeline Canvas
-Workflow Canvas
+
+### Automated Workflow Canvas (n8n)
+
+<p align="center">
+  <img src="Screenshot 2026-12-17 075800.png" width="100%" alt="n8n Thermal Safety Dispatch Pipeline" />
+</p>
+
 
 ### Telegram Dispatch Advisory
 
