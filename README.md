@@ -77,17 +77,20 @@ Structured Output Schema: Enforces strict JSON schema validation via LangChain's
 Operational Field Guidance: Translates raw weather readings into practical protocols: hourly hydration targets, mandatory shade break cadence, and ground-asphalt precautions.
 Direct Field Delivery: Formats and delivers high-contrast Markdown advisory cards directly to Telegram.
 
-**Technology Stack**
-Technology	Role
-FortyGuard Temperature API	Geospatial microclimate analytics and environmental parameters
-FortyGuard Temperature MCP	Remote tool integration tested inside Roo Code (VS Code)
-n8n	Workflow orchestration, async polling, and pipeline execution
-JavaScript (Node.js)	Data extraction, array traversal, and peak metric calculations
-LangChain (Structured Output)	Schema validation and structured response parsing
-Telegram Bot API	Direct field communication and advisory delivery
+## Technology Stack
 
-**How to Run**
-Import workflow.json into your n8n workspace.
-Configure your FortyGuard API Key under Header Auth (api-key: YOUR_KEY).
-Set your Telegram Bot token and target Chat ID.
-Execute the workflow
+| Technology | Role |
+| :--- | :--- |
+| **FortyGuard Temperature API** | Geospatial microclimate analytics and environmental parameters |
+| **FortyGuard Temperature MCP** | Remote tool integratio_n tested inside Roo Code (VS Code) |
+| **n8n** | Workflow orchestration, async polling, and pipeline execution |
+| **JavaScript (Node.js)** | Data extraction, array traversal, and peak metric calculations |
+| **LangChain (Structured Output)** | Schema validation and structured response parsing |
+| **Telegram Bot API** | Direct field communication and advisory delivery |
+
+
+## How to Run
+* Import workflow.json into your n8n workspace.
+* Configure your FortyGuard API Key under Header Auth (api-key: YOUR_KEY).
+* Set your Telegram Bot token and target Chat ID.
+* Execute the workflow
