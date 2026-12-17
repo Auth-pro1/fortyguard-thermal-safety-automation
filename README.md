@@ -17,10 +17,10 @@ Workflow Canvas
 Dispatched Field Advisory Card (Telegram)
 Telegram Advisory Card
 
+## Architecture & Data Flow
+
 ```text
 
-
-Architecture & Data Flow
                     ┌─────────────────────────┐
                     │ Schedule Trigger (7 AM) │
                     └────────────┬────────────┘
