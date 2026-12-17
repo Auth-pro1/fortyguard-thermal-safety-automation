@@ -70,11 +70,11 @@ This project automates daily thermal safety briefings for delivery fleets. Every
 
 
 ## Key Features
-Async Lifecycle Management: Submits the analysis request and polls GET /v1/status/{activity_id} for completed results.
-Deterministic Normalization: A JavaScript node parses the 24-hour hourly array, finds the daily peak heat index and apparent temperature, and flags hazard severity before passing data to the LLM.
-Structured Output Schema: Enforces strict JSON schema validation via LangChain's Output Parser, preventing format drift and broken Markdown in the message layer.
-Operational Field Guidance: Translates raw weather readings into practical protocols: hourly hydration targets, mandatory shade break cadence, and ground-asphalt precautions.
-Direct Field Delivery: Formats and delivers high-contrast Markdown advisory cards directly to Telegram.
+**Async Lifecycle Management**: Submits the analysis request and polls GET /v1/status/{activity_id} for completed results.
+**Deterministic Normalization**: A JavaScript node parses the 24-hour hourly array, finds the daily peak heat index and apparent temperature, and flags hazard severity before passing data to the LLM.
+**Structured Output Schema**: Enforces strict JSON schema validation via LangChain's Output Parser, preventing format drift and broken Markdown in the message layer.
+**Operational Field Guidance**: Translates raw weather readings into practical protocols: hourly hydration targets, mandatory shade break cadence, and ground-asphalt precautions.
+**Direct Field Delivery**: Formats and delivers high-contrast Markdown advisory cards directly to Telegram.
 
 ## Technology Stack
 
