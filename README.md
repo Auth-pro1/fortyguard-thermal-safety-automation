@@ -14,8 +14,13 @@ This project automates daily thermal safety briefings for delivery fleets. Every
 n8n Pipeline Canvas
 Workflow Canvas
 
-Dispatched Field Advisory Card (Telegram)
-Telegram Advisory Card
+### Telegram Dispatch Advisory
+
+<p align="center">
+  <img src="fortyg.png" width="45%" alt="Telegram Dispatch Advisory Part 1" />
+  <img src="fortyg2.png" width="45%" alt="Telegram Dispatch Advisory Part 2" />
+</p>
+
 
 ## Architecture & Data Flow
 
