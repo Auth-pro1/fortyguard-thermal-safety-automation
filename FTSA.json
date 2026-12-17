@@ -1,0 +1,283 @@
+{
+  "name": "FTSA",
+  "nodes": [
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        160
+      ],
+      "id": "36b76b94-cb2b-476d-990e-01018cbbaf65",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VvUnp2TuYxhQUihv",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"hazard_tier\": {\n      \"type\": \"string\",\n      \"description\": \"Warning level with color emoji, e.g. 🔴 EXTREME HEAT WARNING\"\n    },\n    \"critical_window\": {\n      \"type\": \"string\",\n      \"description\": \"Peak danger hours, e.g. 11:00 AM – 5:00 PM\"\n    },\n    \"rule_hydration\": {\n      \"type\": \"string\",\n      \"description\": \"Specific hydration protocol under 20 words\"\n    },\n    \"rule_cooldown\": {\n      \"type\": \"string\",\n      \"description\": \"Specific AC or shade rest protocol under 20 words\"\n    },\n    \"rule_asphalt\": {\n      \"type\": \"string\",\n      \"description\": \"Specific ground asphalt warning under 20 words\"\n    }\n  },\n  \"required\": [\n    \"hazard_tier\",\n    \"critical_window\",\n    \"rule_hydration\",\n    \"rule_cooldown\",\n    \"rule_asphalt\"\n  ]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "617c82c0-5bbb-4fbe-811f-04e2b5d5e349",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.fortyguard.com/v1/env_params",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"latitude\": 33.4484,\n  \"longitude\": -112.0740,\n  \"temperature\": 35.0,\n  \"date_time\": {\n    \"start_date\": \"2025-09-20\",\n    \"filter_type\": 3\n  },\n  \"analysis\": [\n    \"heat_index_celsius\",\n    \"apparent_temperature_celsius\",\n    \"relative_humidity_percent\"\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "6e50985e-07a6-471e-ac1f-982d0722ebf7",
+      "name": "Request Climate data",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rkLSZIbGQZpXUJZE",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "dd99570e-3682-4aa8-8dbf-1affc946f28d",
+      "name": "Schedule: Daily 7 AM"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        -16
+      ],
+      "id": "5ab7c262-73ad-495b-8d1a-bf76a477b7b8",
+      "name": "Wait for Processing (10s)",
+      "webhookId": "947e59a9-caa3-4014-996a-1803bae7f783"
+    },
+    {
+      "parameters": {
+        "url": "https://api.fortyguard.com/v1/status/6330db88-9069-4c82-8239-4452e2d7b7d2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "5863c7bd-198e-4a8b-8a9f-bc4e5aaf70ff",
+      "name": "Fetch Analysis Result",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "rkLSZIbGQZpXUJZE",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json.data.result;\nconst locationData = result.locations[0];\nconst heatIndexes = locationData.parameters.heat_index_celsius;\nconst apparentTemps = locationData.parameters.apparent_temperature_celsius;\n\n// 1. Find the peak heat index and apparent temperature\nconst peakHeatIndexC = Math.max(...heatIndexes);\nconst peakApparentC = Math.max(...apparentTemps);\n\n// 2. Convert to Fahrenheit (F = C * 1.8 + 32)\nconst peakHeatIndexF = Math.round(peakHeatIndexC * 1.8 + 32);\nconst peakApparentF = Math.round(peakApparentC * 1.8 + 32);\n\n// 3. Output clean, ready-to-use variables for the LLM\nreturn [{\n  json: {\n    location: \"Downtown Phoenix, AZ\",\n    date: result.metadata.time_range.start.split('T')[0],\n    peak_heat_index_c: peakHeatIndexC,\n    peak_heat_index_f: peakHeatIndexF,\n    peak_apparent_f: peakApparentF,\n    hazard_level: peakHeatIndexF >= 104 ? \"EXTREME_HEAT_WARNING\" : \"MODERATE_CAUTION\",\n    all_hourly_heat_f: heatIndexes.map(c => Math.round(c * 1.8 + 32))\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -16
+      ],
+      "id": "a7394cda-3d72-4c0c-8b89-c5f544eb8410",
+      "name": "Compute Peak Hazard Metrics"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate the structured safety directives for today's fleet dispatch using these exact microclimate parameters:\n\n- Location: {{ $json.location }}\n- Date: {{ $json.date }}\n- Peak Heat Index: {{ $json.peak_heat_index_f }}°F ({{ $json.peak_heat_index_c }}°C)\n- Peak Apparent Temperature: {{ $json.peak_apparent_f }}°F\n- Calculated Hazard Level: {{ $json.hazard_level }}\n- 24-Hour Heat Index Array (°F): {{ $json.all_hourly_heat_f }}\n\nReturn the pure JSON object matching the required schema.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an OSHA Thermal Safety and Logistics Dispatch Officer for commercial vehicle and courier fleets operating in Phoenix, Arizona.\n\nYour responsibility is to analyze daily microclimate environmental parameters and determine actionable driver safety directives.\n\nGuidelines for your evaluation:\n1. \"hazard_tier\": Assess the calculated hazard level and assign an appropriate visual emoji (🔴 for peak heat index >= 104°F, 🟡 for 95°F–103°F).\n2. \"critical_window\": Examine the 24-hour heat index trend to pinpoint the consecutive peak hazard window (typically midday through late afternoon).\n3. \"rule_hydration\", \"rule_cooldown\", and \"rule_asphalt\": Provide clear, practical, imperative operational directives tailored specifically to drivers enduring desert surface heat. Keep each rule under 20 words.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        944,
+        -16
+      ],
+      "id": "aff7185c-129a-4ab6-94fb-3eee0deb34ca",
+      "name": "Generate Safety Protocols"
+    },
+    {
+      "parameters": {
+        "chatId": "1255707649",
+        "text": "=🚨 *PHOENIX FLEET DISPATCH*\n*THERMAL SAFETY ADVISORY*\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n📍 *Zone:* Downtown Phoenix Corridor\n📅 *Date:* 2025-09-20\n⚠️ *Hazard Tier:*\n{{ $json.output.properties.hazard_tier.description }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n📊 *KEY THERMAL METRICS*\n\n• *Peak Heat Index:* 112°F (44.7°C)\n• *Critical Window:* \n  {{ $json.output.properties.critical_window.description }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🛡️ *MANDATORY DRIVER PROTOCOLS*\n\n💧 *1. Hydration Directive*\n   {{ $json.output.properties.rule_hydration.description }}\n\n❄️ *2. Cool-Down Protocol*\n   {{ $json.output.properties.rule_cooldown.description }}\n\n🛑 *3. Ground Surface Caution*\n   {{ $json.output.properties.rule_asphalt.description }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n⚠️ *Report any dizziness or heat distress to Dispatch immediately.*\n\n⚡ *Powered by FortyGuard Microclimate Intelligence*\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1312,
+        -16
+      ],
+      "id": "ace50669-2c23-4bc4-be7e-a7344b2a9143",
+      "name": "Dispatch Telegram Advisory",
+      "webhookId": "6d6e6133-7652-4d06-84e7-d8f12a0eba54",
+      "credentials": {
+        "telegramApi": {
+          "id": "gq7lpdg8KcyBpTV2",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Safety Protocols",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Safety Protocols",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Climate data": {
+      "main": [
+        [
+          {
+            "node": "Wait for Processing (10s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule: Daily 7 AM": {
+      "main": [
+        [
+          {
+            "node": "Request Climate data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Processing (10s)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Analysis Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Analysis Result": {
+      "main": [
+        [
+          {
+            "node": "Compute Peak Hazard Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Peak Hazard Metrics": {
+      "main": [
+        [
+          {
+            "node": "Generate Safety Protocols",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Safety Protocols": {
+      "main": [
+        [
+          {
+            "node": "Dispatch Telegram Advisory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3be041eb-4926-4a55-bdf6-5ff7a6bd777f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e00fc6b833c1eee09c71ecbe73dd76e00fda1e3c32390ed1a39817141be2ca68"
+  },
+  "nodeGroups": [],
+  "id": "l37SRZXm9KB7LB1B",
+  "tags": []
+}
